@@ -1,0 +1,118 @@
+#include<stdio.h>
+#include<stdlib.h>
+#include <time.h>
+
+int random_odd(int min, int max) {
+  if (min % 2 == 0) {
+    min++;
+  }
+  
+  if (max % 2 == 0) {
+    max--;
+  }
+  
+  if (min > max) {
+    printf("エラー:指定された範囲に奇数が存在しません。\n");
+    return -1;
+  }
+  
+  int count = (max - min) / 2 + 1;
+  return min + (rand() % count) * 2; //範囲内の奇数を返す
+}
+
+void anahori(char ** map, int tatesize, int yokosize){
+  int tS = random_odd(1, tatesize-2);
+  int yS = random_odd(1, yokosize-2);
+  map[tS][yS] = ' ';
+  for (int i = 0 ; i < 1000; i++) {
+    int houkou = rand() % 4;
+    if (houkou == 0) {
+      while((tS - 2 > 0 && map[tS - 2][yS] == '#')) {
+	map[tS-1][yS] = ' ';
+	map[tS-2][yS] = ' ';
+	tS -= 2;
+      }
+    } else if (houkou == 1) {
+      while((tS + 2 < tatesize - 1 && map[tS + 2][yS] == '#')) {
+	map[tS+1][yS] = ' ';
+	map[tS+2][yS] = ' ';
+	tS += 2;
+      }
+    } else if (houkou == 2) {
+      while(yS + 2 < yokosize - 1 && map[tS][yS + 2] == '#') {
+	map[tS][yS+1] = ' ';
+	map[tS][yS+2] = ' ';
+	yS += 2;
+      }
+    } else if (houkou == 3) {
+      while(yS - 2 > 0 && map[tS][yS - 2] == '#') {
+	map[tS][yS-1] = ' ';
+	map[tS][yS-2] = ' ';
+	yS -= 2;
+      }
+    }
+    while (1) {
+      tS = random_odd(1, tatesize-2);
+      yS = random_odd(1, yokosize-2);
+      if (map[tS][yS] == ' ') {
+	break;
+      }
+    }
+  }
+  while (1) {
+    tS = random_odd(1, tatesize-2);
+    yS = random_odd(1, yokosize-2);
+    if (map[tS][yS] == ' ') {
+      
+      map[tS][yS] = 'S';
+      break;
+    }
+  }
+  while (1) {
+    tS = random_odd(1, tatesize-2);
+    yS = random_odd(1, yokosize-2);
+    if (map[tS][yS] == ' ') {
+      map[tS][yS] = 'G';
+      break;
+    }
+  }
+}
+
+int main(void){
+  char **map; //迷路本体
+  int tate, yoko, tate2, yoko2;
+  int kaisu, tatesize, yokosize, i, j, tS, yS;
+  
+  srand(time(NULL));
+  
+  printf("迷路のサイズを入力してください\n");
+  printf("迷路の縦サイズ(21-39):");
+  scanf("%d", &tatesize);
+  printf("迷路の横サイズ(21-39):");
+  scanf("%d",&yokosize);
+
+  map = (char **)malloc(tatesize * sizeof(char *));
+  for (int i = 0; i < tatesize; i++) {
+    map[i] = (char *)malloc(yokosize * sizeof(char));
+  }
+  
+  for(i = 0 ; i < tatesize ; i++){
+    for (j = 0 ; j < yokosize ; j ++) {
+      map[i][j] = '#';
+    }
+  }
+
+  anahori(map, tatesize, yokosize);
+  
+  for(i = 0 ; i < tatesize ; i++){
+    for (j = 0 ; j < yokosize ; j ++) {
+      printf("%c", map[i][j]);
+    }
+    printf("\n");
+  }
+  for (i = 0; i < tatesize; i++) {
+    free(map[i]);
+  }
+  free(map);
+  return 0;
+}
